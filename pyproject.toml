@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hotkernelpy"
+version = "0.1.0"
+description = "A persistent, agent-friendly Python kernel backed by a headless Jupyter server."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "jupyter-server>=2.20",
+    "ipykernel>=7",
+    "requests",
+    "websocket-client",
+]
+
+[project.scripts]
+hotkernelpy = "hotkernelpy.cli:main"
+hkp = "hotkernelpy.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["hotkernelpy"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"hotkernelpy/skill/SKILL.md" = "hotkernelpy/skill/SKILL.md"
