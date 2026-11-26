@@ -30,6 +30,27 @@ The server and a default kernel (`main`) **auto-start on first `exec`**. State
 lives in `~/.config/hotkernelpy/`. Named kernels (`-k NAME`) give you isolated
 namespaces.
 
+## MCP server: a key/value store on steroids
+
+```bash
+uv add "hotkernelpy[mcp]"
+claude mcp add hotkernelpy -- uv run --directory /path/to/hotkernelpy hkp-mcp
+```
+
+A KV store is a plain `dict` bound to a global in a named kernel, so values
+can be **any Python object**: DataFrames, compiled regexes, open connections,
+lambdas. Values come back as JSON when possible, otherwise as a `repr` preview.
+The real object never leaves the kernel.
+
+| Tool | What it does |
+| --- | --- |
+| `start_kernel` / `list_kernels` / `restart_kernel` / `stop_kernel` / `server_status` | lifecycle |
+| `init_kv_store(name, kernel)` | create the dict `name` in the kernel (idempotent) |
+| `kv_set(store, key, value=... \| expr=...)` | store a JSON value, or the result of a Python expression |
+| `kv_get` / `kv_keys` / `kv_delete` / `list_kv_stores` | the usual |
+| `kv_eval(store, key, expr, save_as=None)` | compute on a stored object in place (`v` = value, `store` = dict) |
+| `execute_python(code, kernel, timeout)` | run any Python in the kernel, notebook-cell style (output, last-expression result, traceback) |
+
 ## Why
 
 A fresh interpreter per call is wasteful when setup is expensive (model loads,

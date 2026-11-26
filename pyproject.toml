@@ -19,6 +19,12 @@ dependencies = [
 [project.scripts]
 hotkernelpy = "hotkernelpy.cli:main"
 hkp = "hotkernelpy.cli:main"
+hkp-mcp = "hotkernelpy.mcp_server:main"
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]
