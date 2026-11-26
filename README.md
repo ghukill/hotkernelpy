@@ -32,10 +32,44 @@ namespaces.
 
 ## MCP server: a key/value store on steroids
 
+`hkp-mcp` is a stdio MCP server: your MCP client launches it as a child
+process for each session. Kernels live in the separate, detached Jupyter
+server behind it, so their state survives MCP and client restarts.
+
+### Install
+
+The choice that matters is **which Python environment the kernel runs in**,
+since that decides what it can `import`.
+
+**Standalone, via uvx (no install).** Good as a general-purpose tool. The
+kernel runs in uvx's isolated environment, so add any libraries you want with
+`--with`:
+
 ```bash
-uv add "hotkernelpy[mcp]"
-claude mcp add hotkernelpy -- uv run --directory /path/to/hotkernelpy hkp-mcp
+claude mcp add hotkernelpy -- \
+  uvx --from "hotkernelpy[mcp] @ git+https://github.com/ghukill/hotkernelpy" \
+  --with pandas --with numpy \
+  hkp-mcp
 ```
+
+**Inside a project, via `uv add`.** The kernel runs in the project's
+environment, so it can import the project's own modules and dependencies:
+
+```bash
+uv add "hotkernelpy[mcp] @ git+https://github.com/ghukill/hotkernelpy"
+claude mcp add hotkernelpy -- uv run --directory /path/to/project hkp-mcp
+```
+
+Notes:
+
+- For a private repo, use `git+ssh://git@github.com/ghukill/hotkernelpy`
+  instead of the `https` URL.
+- All installs share one Jupyter server (state lives in
+  `~/.config/hotkernelpy/`), and it runs in whichever environment started it
+  first. If you switch between setups, run the `teardown` tool (or
+  `hkp stop`) first so the next start uses the right environment.
+
+### Tools
 
 A KV store is a plain `dict` bound to a global in a named kernel, so values
 can be **any Python object**: DataFrames, compiled regexes, open connections,
