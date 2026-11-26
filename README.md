@@ -30,7 +30,7 @@ The server and a default kernel (`main`) **auto-start on first `exec`**. State
 lives in `~/.config/hotkernelpy/`. Named kernels (`-k NAME`) give you isolated
 namespaces.
 
-## MCP server: a key/value store on steroids
+## MCP server: a key/value store for Python objects
 
 `hkp-mcp` is a stdio MCP server: your MCP client launches it as a child
 process for each session. Kernels live in the separate, detached Jupyter

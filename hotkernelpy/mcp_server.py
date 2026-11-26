@@ -1,4 +1,4 @@
-"""MCP server: hot kernels as a key/value store on steroids.
+"""MCP server: hot kernels as a key/value store.
 
 A KV store is just a plain ``dict`` bound to a global name inside a named,
 persistent kernel. Because it lives in a live interpreter, values can be
