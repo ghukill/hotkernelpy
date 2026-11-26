@@ -21,4 +21,5 @@ env/
 # Editors / OS
 .vscode/
 .idea/
-.DS_Store.pi/
+.DS_Store
+.pi/
