@@ -44,7 +44,9 @@ The real object never leaves the kernel.
 
 | Tool | What it does |
 | --- | --- |
-| `start_kernel` / `list_kernels` / `restart_kernel` / `stop_kernel` / `server_status` | lifecycle |
+| `start_kernel` / `list_kernels` / `restart_kernel` / `stop_kernel` / `server_status` | kernel lifecycle |
+| `stop_server` | shut down the Jupyter server (all kernels and stores are lost) |
+| `teardown` | stop every kernel one by one, then the server; reports what it stopped |
 | `init_kv_store(name, kernel)` | create the dict `name` in the kernel (idempotent) |
 | `kv_set(store, key, value=... \| expr=...)` | store a JSON value, or the result of a Python expression |
 | `kv_get` / `kv_keys` / `kv_delete` / `list_kv_stores` | the usual |

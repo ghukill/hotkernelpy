@@ -20,6 +20,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from . import config, manager, server
 from .cli import _strip_ansi
+from .client import KernelClient
 
 SENTINEL = "\x1e__HKP_JSON__"
 REGISTRY = "_hkp_kv_stores"  # underscore => hidden from `hkp vars`
@@ -151,6 +152,44 @@ def restart_kernel(name: str = manager.DEFAULT_KERNEL) -> dict:
 def stop_kernel(name: str) -> dict:
     """Shut down a named kernel and forget it. Its stores are lost."""
     return {"name": name, "stopped": manager.delete_kernel(name)}
+
+
+@mcp.tool()
+def stop_server() -> dict:
+    """Shut down the managed Jupyter server. ALL kernels and stores are lost.
+
+    The next kernel or KV call auto-starts a fresh, empty server.
+    """
+    return {"stopped": server.stop_server()}
+
+
+@mcp.tool()
+def teardown() -> dict:
+    """Stop every kernel (named and unnamed) one by one, then stop the server.
+
+    Use this to clean up completely. ALL kernels and stores are lost. Does not
+    start a server if none is running.
+    """
+    s = server.get_running_server()  # None (and stale state cleared) if down
+    if s is None:
+        return {"kernels_stopped": [], "server_stopped": False,
+                "note": "no server was running"}
+    names = {kid: nm for nm, kid in config.load_kernels().items()}
+    stopped, failed = [], []
+    for k in manager.list_kernels():
+        if not k["alive"]:
+            continue
+        KernelClient(s["port"], s["token"], k["id"]).delete()
+        entry = {"name": names.get(k["id"], "(unnamed)"), "id": k["id"]}
+        if manager.kernel_alive(s["port"], s["token"], k["id"]):
+            failed.append(entry)
+        else:
+            stopped.append(entry)
+    config.save_kernels({})
+    out = {"kernels_stopped": stopped, "server_stopped": server.stop_server()}
+    if failed:
+        out["kernels_failed"] = failed  # the server shutdown takes these down anyway
+    return out
 
 
 @mcp.tool()
